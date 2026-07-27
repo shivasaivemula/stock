@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Techno-Funda-stock · The Selection System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D10; --bg-panel:#12151A; --bg-panel-2:#171B21;
+    --ink:#E9ECEF; --ink-muted:#8B92A0; --line:#232830;
+    --accent:#F5A623; --buy:#2FBF71; --sell:#EF4A4A;
+    --radius:10px;
+  }
+  body.light{
+    --bg:#F6F5F1; --bg-panel:#FFFFFF; --bg-panel-2:#F0EEE8;
+    --ink:#181A1D; --ink-muted:#5B6270; --line:#E1DED5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Inter',sans-serif; line-height:1.5;
+    transition:background .3s, color .3s;
+  }
+  h1,h2,h3,.display{ font-family:'Space Grotesk',sans-serif; }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  a{ color:inherit; }
+  .wrap{ max-width:920px; margin:0 auto; padding:0 24px; }
+
+  /* NAV */
+  nav{ display:flex; justify-content:space-between; align-items:center; padding:20px 0; border-bottom:1px solid var(--line); }
+  .brand{ font-weight:700; font-size:15px; letter-spacing:.02em; }
+  .brand span{ color:var(--accent); }
+  .toggle{ cursor:pointer; border:1px solid var(--line); background:var(--bg-panel); color:var(--ink); padding:6px 12px; border-radius:20px; font-size:13px; }
+
+  /* HERO */
+  .hero{ padding:72px 0 40px; text-align:center; }
+  .eyebrow{ color:var(--accent); font-size:13px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; margin-bottom:18px; }
+  .headline{ font-size:clamp(32px,5vw,52px); font-weight:700; line-height:1.08; letter-spacing:-.01em; }
+  .headline em{ font-style:normal; color:var(--accent); }
+  .sub{ margin:20px auto 0; max-width:560px; color:var(--ink-muted); font-size:16px; }
+
+  /* TICKER / COUNTERS */
+  .ticker{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin:44px 0; }
+  .tick{ background:var(--bg-panel); padding:22px 12px; text-align:center; }
+  .tick .num{ font-family:'JetBrains Mono',monospace; font-size:28px; font-weight:600; color:var(--accent); }
+  .tick .lbl{ font-size:12px; color:var(--ink-muted); margin-top:6px; }
+
+  /* STEPS */
+  .step{ display:grid; grid-template-columns:64px 1fr; gap:20px; padding:40px 0; border-top:1px solid var(--line); }
+  .step-num{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-muted); }
+  .step-track{ width:2px; background:var(--line); margin:8px auto 0; height:100%; }
+  .step h3{ font-size:22px; margin-bottom:6px; }
+  .step h3 span{ color:var(--accent); }
+  .step p{ color:var(--ink-muted); font-size:15px; max-width:560px; }
+  .card{ background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-top:16px; font-size:14px; }
+  .card b{ color:var(--ink); }
+  .tags{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .tag{ font-size:12px; padding:4px 10px; border-radius:20px; border:1px solid var(--line); color:var(--ink-muted); }
+
+  /* CASE STUDIES */
+  .cases{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width:640px){ .cases{ grid-template-columns:1fr; } .ticker{ grid-template-columns:repeat(2,1fr); } .step{ grid-template-columns:40px 1fr; } }
+  .case{ background:var(--bg-panel-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+  .case .tag-buy{ color:var(--buy); font-size:12px; font-weight:600; }
+  .case h4{ font-size:16px; margin:6px 0; }
+  .case p{ font-size:13px; color:var(--ink-muted); }
+
+  /* TABLE */
+  table{ width:100%; border-collapse:collapse; margin-top:16px; font-size:14px; }
+  th,td{ text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th{ color:var(--ink-muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  td.buy{ color:var(--buy); }
+  td.sell{ color:var(--sell); }
+
+  /* CTA + FOOTER */
+  .cta{ text-align:center; padding:56px 0; border-top:1px solid var(--line); }
+  .btn{ display:inline-block; margin-top:18px; background:var(--accent); color:#12151A; font-weight:600; padding:12px 26px; border-radius:8px; text-decoration:none; font-size:15px; }
+  footer{ border-top:1px solid var(--line); padding:32px 0 60px; color:var(--ink-muted); font-size:12px; line-height:1.6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">⚡ Techno-Funda<span>-stock</span></div>
+      <button class="toggle" onclick="document.body.classList.toggle('light')">🌙 / ☀️ Toggle theme</button>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Screen · Confirm · Execute</div>
+      <h1 class="headline">Stop chasing green candles.<br>Start trading with <em>rules.</em></h1>
+      <p class="sub">93% of retail traders lose money chasing moves after they've already happened. This is the 3-step filter that finds the move early, proves it's real, and gives you a fixed entry and exit — before you risk a rupee.</p>
+
+      <div class="ticker">
+        <div class="tick"><div class="num" data-target="2000">0</div><div class="lbl">NSE + BSE Universe</div></div>
+        <div class="tick"><div class="num" data-target="40">0</div><div class="lbl">Screener Shortlist</div></div>
+        <div class="tick"><div class="num" data-target="12">0</div><div class="lbl">Earnings Confirmed</div></div>
+        <div class="tick"><div class="num" data-target="3">0</div><div class="lbl">Trade Executed</div></div>
+      </div>
+    </section>
+
+    <!-- STEP 01 -->
+    <div class="step">
+      <div class="step-num mono">01</div>
+      <div>
+        <h3>🔍 <span>Screen</span> — Filter the universe first</h3>
+        <p>You can't chart 2,000 stocks every morning. The screener flags stocks already moving with unusual speed, so the only charts you open are ones worth your time.</p>
+        <div class="card"><b>Companion screener</b> — run once daily, before the open. It's a shortlist, not a buy list. Every result still needs Step 02 and Step 03 before it's tradeable.</div>
+        <div class="tags"><span class="tag">Run pre-market</span><span class="tag">Reject: falling 10 EMA</span></div>
+      </div>
+    </div>
+
+    <!-- STEP 02 -->
+    <div class="step">
+      <div class="step-num mono">02</div>
+      <div>
+        <h3>📊 <span>Confirm</span> — Make sure the speed has a reason</h3>
+        <p>A stock can move fast because of real business growth, or a crowd chasing a candle. Check whether quarterly earnings are accelerating in the same direction as price.</p>
+        <div class="card">EPS and Sales growth should both be <b>rising quarter over quarter</b> — not just positive, accelerating. A fast price with flat or slowing growth numbers is a warning, not a confirmation.</div>
+      </div>
+    </div>
+
+    <!-- STEP 03 -->
+    <div class="step">
+      <div class="step-num mono">03</div>
+      <div>
+        <h3>🎯 <span>Execute</span> — The EMA Reload Method</h3>
+        <p>One setup, two exits, zero discretion. Once a stock passes Steps 01 and 02, entry and exit are fixed.</p>
+        <table>
+          <tr><th>Step</th><th>Rule</th><th>Condition</th></tr>
+          <tr><td>01</td><td>Trend Filter</td><td class="buy">Price above a rising 10 EMA</td></tr>
+          <tr><td>02</td><td>Swing Breakout</td><td class="buy">Close above prior swing high, on volume</td></tr>
+          <tr><td>03</td><td>Entry</td><td>Buy-stop at high of first red candle after breakout</td></tr>
+          <tr><td>A</td><td>Exit — Stop</td><td class="sell">Low of that same red candle</td></tr>
+          <tr><td>B</td><td>Exit — Trend break</td><td class="sell">Any daily close below the 10 EMA</td></tr>
+        </table>
+
+        <div class="cases">
+          <div class="case">
+            <div class="tag-buy">🟢 FILATEX</div>
+            <h4>Clean red-candle reload</h4>
+            <p>Reclaims rising 10 EMA, breaks a ~₹55 shelf on volume, pauses on a small red candle at ~₹57.5–60. Trend runs to ~₹73.</p>
+          </div>
+          <div class="case">
+            <div class="tag-buy">🟢 GANDHAR</div>
+            <h4>Same playbook, bigger move</h4>
+            <p>10 EMA turns up as price builds a ~₹180 shelf, breaks out on volume. Small red candles at ~₹185–190 set entry/stop — trend extends to ~₹240.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <h2>Screen it. Confirm it. Trade it.</h2>
+      <p class="sub" style="margin-top:8px;">The exact 3 steps, every single morning. No hoping, no guessing, no chasing green candles.</p>
+      <a class="btn" href="#" onclick="return false;">Open today's screener →</a>
+    </div>
+
+    <footer>
+      ⚠️ This page is an educational resource for informational purposes only and does not constitute investment advice, a research recommendation, or a solicitation to buy or sell any security. Equity and derivatives trading carries a high risk of loss. Past chart behaviour is not indicative of future results. Consider consulting a SEBI-registered investment adviser before making trading decisions.
+      <br><br>⚡ Techno-Funda-stock · NSE / BSE Equity Systems
+    </footer>
+  </div>
+
+<script>
+  // Count-up animation on scroll into view
+  const counters = document.querySelectorAll('.num');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target, 10);
+        let current = 0;
+        const step = Math.max(1, Math.round(target / 40));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) { current = target; clearInterval(timer); }
+          el.textContent = current.toLocaleString();
+        }, 25);
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.4 });
+  counters.forEach(c => observer.observe(c));
+</script>
+</body>
+</html>
